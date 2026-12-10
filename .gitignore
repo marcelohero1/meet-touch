@@ -1,0 +1,10 @@
+# Chave privada da extensao: so serve para empacotar .crx. Nunca publique.
+keys/
+*.pem
+
+# Pacotes gerados por scripts/package.ps1
+dist/
+
+# Saidas dos testes de diagnostico
+diagnostics/*.exe
+diagnostics/light-test-result.txt

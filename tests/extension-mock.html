@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>pending</title></head>
+<body>
+  <button id="opts" aria-label="Opções de áudio do microfone"></button>
+  <button id="mic" data-is-muted="false" aria-label="Desativar microfone (ctrl + d)">mic</button>
+  <div id="cam" role="button" data-is-muted="true" data-tooltip="Ativar câmera (ctrl + e)">cam</div>
+  <button id="share" aria-label="Apresentar agora">share</button>
+  <script>
+    window.clicks = [];
+    document.querySelectorAll('button,[role=button]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        window.clicks.push(b.id);
+        if (b.id === 'mic') b.setAttribute('data-is-muted', b.getAttribute('data-is-muted') === 'false' ? 'true' : 'false');
+      });
+    });
+
+    // Liga o content script ao background por portas simuladas, como o Chrome faria.
+    function makeEvent() { var fs = []; return { addListener: function (f) { fs.push(f); }, fire: function (m) { fs.forEach(function (f) { f(m); }); } }; }
+    function pair(sender) {
+      var a = { name: 'meet', onMessage: makeEvent(), onDisconnect: makeEvent() };
+      var b = { name: 'meet', sender: sender, onMessage: makeEvent(), onDisconnect: makeEvent() };
+      a.postMessage = function (m) { b.onMessage.fire(JSON.parse(JSON.stringify(m))); };
+      b.postMessage = function (m) { a.onMessage.fire(JSON.parse(JSON.stringify(m))); };
+      return { content: a, background: b };
+    }
+    var onConnect = makeEvent();
+    window.lastPair = null;
+    window.sent = [];
+    window.fakeSockets = [];
+    window.WebSocket = function (url) { this.url = url; this.readyState = 1; window.fakeSockets.push(this); var s = this; setTimeout(function () { s.onopen && s.onopen(); }, 0); };
+    window.WebSocket.OPEN = 1;
+    window.WebSocket.prototype.send = function (t) { window.sent.push(JSON.parse(t)); };
+    Object.defineProperty(window, 'chrome', { configurable: true, value: {
+      runtime: {
+        onMessage: makeEvent(), onConnect: onConnect,
+        connect: function () { var p = pair({ tab: { id: 7 } }); window.lastPair = p; onConnect.fire(p.background); return p.content; }
+      },
+      tabs: { query: async function () { return []; }, sendMessage: async function () { return {}; } },
+      action: { setBadgeBackgroundColor: async function () {}, setBadgeText: async function () {}, setTitle: async function () {} },
+      commands: { onCommand: { addListener: function () {} } }
+    }});
+  </script>
+  <script src="../extension/background.js"></script>
+  <script src="../extension/content.js"></script>
+  <script>
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    (async function () {
+      var out = {};
+      await wait(400);
+      out.lobby = window.sent.slice(); window.sent.length = 0;
+
+      var leave = document.createElement('button');
+      leave.id = 'leave'; leave.setAttribute('aria-label', 'Sair da chamada');
+      document.body.appendChild(leave);
+      await wait(600);
+      out.joined = window.sent.slice(); window.sent.length = 0;
+      out.sockets = window.fakeSockets.length;
+
+      window.fakeSockets[0].onmessage({ data: JSON.stringify({ type: 'press', command: 'toggle-mic' }) });
+      await wait(600);
+      out.afterPress = window.sent.slice(); window.sent.length = 0;
+
+      window.fakeSockets[0].onmessage({ data: JSON.stringify({ type: 'press', command: 'toggle-share' }) });
+      await wait(100);
+
+      leave.remove();
+      await wait(600);
+      out.left = window.sent.slice(); window.sent.length = 0;
+
+      document.body.appendChild(leave);
+      await wait(600);
+      window.sent.length = 0;
+      window.lastPair.background.onDisconnect.fire();
+      await wait(50);
+      out.tabClosed = window.sent.slice();
+      out.clicks = window.clicks;
+      document.title = JSON.stringify(out);
+    })().catch(function (e) { document.title = 'ERROR ' + e.message; });
+  </script>
+</body>
+</html>

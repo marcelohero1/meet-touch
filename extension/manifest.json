@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Meet Touch Controls",
+  "version": "0.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArnrPXr6jGl18xZ/3277rp4Ny1CfRweFgniktNE0vgYaWhY+VDbla50prSgF81yWMJ2+F9ycw6abD+FNMyxXn+ZZXT3HrKVB/gpFMq8kicl1ZhUiFRblflH6dvp5A+mlRHEy0I4etnuWZ5/WukgYjwb3Bg0g7MiuIalNJG4As7Pt4dI4J1Z6Yn1AkDSrtbpfV003iDwNa/ZquJKIov4MKjwGWH9cAPbTqaWq4W6NUB0EKVrLGA+iWukAv8fk7icmhu2DvZ7ORUa5x/Sfm3h4AUJLPg5w9v9AlC0/Z14fNPe1lFtTdvldRy4CGLc3vGZ9sN1gbY7Zm9ElEwT1if+PqowIDAQAB",
+  "description": "Controla microfone, câmera, chat e mão levantada do Google Meet com atalhos globais.",
+  "host_permissions": ["https://meet.google.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Meet Touch Controls" },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-mic": {
+      "suggested_key": { "default": "Ctrl+Shift+1" },
+      "description": "Ligar ou desligar o microfone",
+      "global": true
+    },
+    "toggle-camera": {
+      "suggested_key": { "default": "Ctrl+Shift+2" },
+      "description": "Ligar ou desligar a câmera",
+      "global": true
+    },
+    "toggle-chat": {
+      "suggested_key": { "default": "Ctrl+Shift+3" },
+      "description": "Abrir ou fechar o chat",
+      "global": true
+    },
+    "toggle-hand": {
+      "suggested_key": { "default": "Ctrl+Shift+4" },
+      "description": "Levantar ou baixar a mão",
+      "global": true
+    }
+  }
+}

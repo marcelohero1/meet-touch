@@ -1,0 +1,6 @@
+* text=auto
+# O cmd exige quebras de linha CRLF.
+*.cmd text eol=crlf
+*.exe binary
+*.ico binary
+*.der binary

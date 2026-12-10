@@ -1,0 +1,84 @@
+MEET TOUCH {{VERSION}}
+Ícones do touchpad de colaboração da Dell no Google Meet
+
+O que é
+-------
+Faz os ícones do touchpad de colaboração da Dell (microfone, câmera, chat e
+compartilhar) funcionarem no Google Meet, como já funcionam no Zoom e no Teams.
+Tem duas partes:
+
+  - Uma extensão do Chrome, que lê o estado da reunião no Meet.
+  - Um programa (MeetTouchBridge.exe) que fica como ícone na bandeja do Windows
+    e controla o touchpad.
+
+Este projeto não é oficial da Dell. Ele usa uma parte interna do Dell Optimizer
+e pode parar de funcionar depois de uma atualização do Dell Optimizer.
+
+Requisitos
+----------
+  - Notebook Dell com touchpad de colaboração, habilitado na BIOS.
+    Validado no Dell Pro 14 Premium PA14250.
+  - Dell Optimizer instalado. Validado nas versões 6.3.3.0 e 6.3.7.0.
+  - Windows 11 e Google Chrome.
+  - Permissão de administrador, só para instalar.
+
+Antes de instalar, faça uma chamada no Zoom ou no Teams de desktop e confira se
+os ícones do touchpad acendem. Assim você sabe que o hardware está funcionando.
+
+Instalar
+--------
+  1. Extraia este ZIP em qualquer pasta.
+  2. Dê dois cliques em Instalar.cmd e aceite o pedido de administrador.
+     Se o Windows avisar que o arquivo veio da internet, clique em
+     "Mais informações" > "Executar assim mesmo".
+  3. O instalador verifica o notebook. Se aparecer "Notebook compativel",
+     responda S para continuar.
+  4. No fim, ele mostra os passos para carregar a extensão no Chrome:
+       a. Abra chrome://extensions no perfil em que você usa o Meet.
+       b. Ative o "Modo do desenvolvedor".
+       c. Clique em "Carregar sem compactação" e escolha a pasta
+          C:\Program Files\MeetTouchBridge\extension
+          (o caminho já fica copiado, é só colar com Ctrl+V).
+       d. O ID da extensão deve ser idfmmjpjaplbmjljdpehapnnlhiiphpd.
+       e. Abra chrome://extensions/shortcuts e deixe os atalhos como "Global".
+
+Depois de instalar, a pasta extraída do ZIP pode ser apagada.
+
+Usar
+----
+Entre em uma reunião do Meet. Os ícones do touchpad acendem em poucos segundos.
+Se a aba do Meet já estava aberta antes da instalação, aperte F5 nela.
+
+O ícone na bandeja, ao lado do relógio, mostra o estado:
+  - Cinza: aguardando uma reunião.
+  - Verde: touchpad ativo no Meet.
+  - Vermelho: falha ao assumir o touchpad. O motivo aparece no menu do ícone.
+
+Botão direito no ícone:
+  - Devolver o touchpad à Dell: libera o touchpad até o fim da reunião.
+  - Abrir o log.
+  - Sair. Para abrir de novo, use o atalho "Meet Touch" no Menu Iniciar.
+
+Durante uma reunião do Meet, os ícones não funcionam no Zoom e no Teams.
+
+Atualizar
+---------
+Extraia o ZIP novo e rode Instalar.cmd de novo. Depois, em chrome://extensions,
+clique em recarregar na extensão Meet Touch Controls e aperte F5 na aba do Meet.
+
+Remover
+-------
+Dê dois cliques em Desinstalar.cmd. Depois, remova a extensão em
+chrome://extensions.
+
+Problemas
+---------
+Log: C:\ProgramData\MeetTouchBridge\bridge.log
+
+  - Ícones não acendem e o log não mostra "Reuniao iniciada": aperte F5 na aba
+    do Meet e confira se a extensão está ativa no mesmo perfil do Chrome.
+  - Log mostra "Conexao recusada": a extensão carregada não tem o ID
+    idfmmjpjaplbmjljdpehapnnlhiiphpd. Carregue a pasta indicada acima.
+  - Log mostra "Init falhou": outro programa está usando o touchpad, ou o
+    recurso está desativado na BIOS.
+  - Zoom ou Teams sem ícones depois do Meet: reinicie o notebook.
